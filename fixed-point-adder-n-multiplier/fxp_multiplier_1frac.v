@@ -31,7 +31,7 @@ reg en;
 // res and multiplier_ are memories.
 reg signed [2*i_n:0] res;
 reg signed [(i_n)-1:0] multiplier_;
-
+reg signed [(i_n)-1:0] multiplicand_;
 // <partial product implements>
 
 // =================sequential logic==============
@@ -44,6 +44,11 @@ always @(posedge clk)begin
     else begin
         curr_state <= next_state;
     end
+end
+
+// b. multiplicand_
+always @(posedge clk)begin
+    if(~rstb) multiplicand_ <= multiplicand;
 end
 
 // b. multiplier_
@@ -82,8 +87,8 @@ end
 // multiplicand_ is 2to1 mux
 wire signed [2*(i_n)-1:0]multiplicand_1;
 wire signed [2*(i_n)-1:0]multiplicand_2;
-assign multiplicand_1 = multiplier_[0]? {multiplicand, {i_n{1'b0}}}: 0;
-assign multiplicand_2 = multiplier_[1]? {multiplicand, {i_n{1'b0}}}: 0;
+assign multiplicand_1 = multiplier_[0]? {multiplicand_, {i_n{1'b0}}}: 0;
+assign multiplicand_2 = multiplier_[1]? {multiplicand_, {i_n{1'b0}}}: 0;
 // a result 'res' linked with 'product'(= final output).
 assign product = en? res[2*i_n-1 : 2*i_n-res_bits] : 0;
 
