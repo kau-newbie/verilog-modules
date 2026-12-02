@@ -1,4 +1,4 @@
-module exp #( // input x is (-inf,0]
+module exp_x #( // input x is (-inf,0]
     parameter i_n_frac = 5,
     parameter i_n = 10,
     parameter o_n_frac = 3,
