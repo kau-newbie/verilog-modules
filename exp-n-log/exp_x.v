@@ -21,8 +21,6 @@ assign xlog_2e = xs + (xs>>>1) - (xs>>>4);
 assign abs_i   = ~(xlog_2e[i_n+4 : i_n_frac+4] - 1); // I -> |I|를 위해 -1후 ~
 assign f_add_1 = {1'b1, xlog_2e[i_n_frac+3:0]}; // 정수자리에(소숫점 바로 윗자리) +1
 
-wire flag_gt;
-assign flag_gt =  (i_n_frac+4 >= o_n_frac) ? 1'b1: 1'b0;
 assign o_      = (i_n_frac+4 >= o_n_frac)? (f_add_1 >> (i_n_frac+4-o_n_frac)) >> abs_i :
                                            (f_add_1 << (o_n_frac - (i_n_frac+4))) >> abs_i; // 1+F >> |I| = e^x
 assign o_int = o_[o_n-1:o_n_frac];
