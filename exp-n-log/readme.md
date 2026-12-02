@@ -2,6 +2,11 @@
 
 ## exp
 
+- signed 입력
+- 단, x는 (-inf,0]이다.
+> 이렇게 해야 e^x가 (0,1]값으로 나온다.
+- 근사값이 나온다.
+- combinational logic이다.
 
 ## log_2X ($\log_2{X}$)
 
