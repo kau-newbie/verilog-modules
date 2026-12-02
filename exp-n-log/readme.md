@@ -11,7 +11,7 @@
 
 아래는 FSM, schema이다.
 
-![Moore Machine FSM]()
+![Moore Machine FSM](/simple_circuits/exp-n-log/imgs/log2x_fsm.drawio.png)
 
 ![schema]()
 
