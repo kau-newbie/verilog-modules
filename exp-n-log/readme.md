@@ -17,6 +17,10 @@
 
 예시 - log_4X
 
+$$log_2x = e.f₁f₂f₃…(2진수), $$ 
+$$log_4x = \frac{1}{2} * log_2x$$
+따라서 x범위가 [2,4)일 때는 정규화를 해준 뒤, 별도로 2^e를 분리해서 가지고 있다가 마지막에 1/2 즉 .efff...를 해준다.
+
 ```verilog
 
 module topmodule(
