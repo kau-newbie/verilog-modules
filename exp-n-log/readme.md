@@ -19,12 +19,10 @@
 
 ```verilog
 
-module KAU_DSD(
+module topmodule(
 
 	//////////// CLOCK //////////
-	input 		          		ADC_CLK_10,
 	input 		          		MAX10_CLK1_50,
-	input 		          		MAX10_CLK2_50,
 
 	//////////// SEG7 //////////
 	output		     [7:0]		HEX0,
@@ -37,20 +35,14 @@ module KAU_DSD(
 	//////////// KEY //////////
 	input 		     [1:0]		KEY,
 
-	//////////// LED //////////
-	output		     [9:0]		LEDR,
-
 	//////////// SW //////////
 	input 		     [9:0]		SW
 );
 
-//=======================================================
-wire [7:0] fin_x = (SW[7:0] >= 8'b00_100_000) ? SW[7:0]>>1 :SW[7:0] ;
-wire [47:0]fin_bridge = (SW[7:0]>=2) ? bridge_doubled : bridge_0;
-
+wire ge_e = (SW[7:0] >= 8'b00_100_000)? 1'b1 : 1'b0;
+wire [7:0] fin_x = (ge_e) ? SW[7:0]>>1 :SW[7:0] ;
 
 wire [47:0]bridge_0; // decoder는 binary를 받는다. 얘는 log_2(X+1)
-wire [47:0]bridge_doubled; // 얘는 log_2(X)
 
 log2_x #(
     .i_n_frac(4),
@@ -59,22 +51,19 @@ log2_x #(
     .x({1'b1,fin_x[3:0]}),// 정수부 1 추가 후, i_n_frac만큼 fraction.
     .clk(MAX10_CLK1_50),
     .rstb(KEY[1]),
-    .o(bridge_0[9:0])
+    .o(bridge_0[10-1:10-3])
 );
 
-assign bridge_doubled = bridge_0 << 1;
-
 decoder_seg7_dec #(
-    .i_n_frac(3),
+    .i_n_frac(3), // bridge_0의 비트폭과 일치한다.
     .i_n_int(5) // it contains sign bit. (sign bit + integer bits)
 )dec_deci_u(
-    .i_frac(fin_bridge[9:7]),
-    .i_int({1'b0,fin_bridge[14:10]}), // msb = sign, 나머지 = 절댓값(unsigned)
+    .i_frac({ge_e, bridge_0[10-1:10-2]}), // i_n_frac의 비트 폭과 {ge_e, bridge_0[10-1:10-2]} 의 비트폭이 일치한다.
+    .i_int(5'b0), // msb = sign, 나머지 = 절댓값(unsigned)
     .o({HEX5,HEX4,HEX3,HEX2,HEX1,HEX0}) // 8x6=48
 );
 
 endmodule
-
 
 ```
 
