@@ -1,8 +1,8 @@
 module log2_x #(
-    parameter i_n_frac=5,
+    parameter i_n_frac=5, // input fraction bits.
     parameter o_n_frac=10
 )(
-    input wire [i_n_frac-1:0]x,
+    input wire [i_n_frac:0]x, // because msb of x is 1'b1(integer part) 
     input wire clk,
     input wire rstb,
     output wire [o_n_frac-1:0]o

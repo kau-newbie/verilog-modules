@@ -12,7 +12,7 @@
 
 - Unsigned를 가정함.
 - sequential logic 구현.
-- 입력은 Um.n (m+n=5, m,n>=0)
+- 입력은 U1.n ( `[1,2)`를 가정한다.)
 - output이자 중간 계산 저장 레지스터는 하나로 간소화했다.
 
 아래는 FSM, schema이다.
