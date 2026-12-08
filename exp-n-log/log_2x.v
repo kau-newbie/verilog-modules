@@ -1,5 +1,5 @@
 module log2_x #(
-    parameter i_n_frac=5, // input fraction bits.
+    parameter i_n_frac=5,
     parameter o_n_frac=10
 )(
     input wire [i_n_frac:0]x, // because msb of x is 1'b1(integer part) 
@@ -10,11 +10,13 @@ module log2_x #(
 
 localparam IDLE=2'b00, SQR=2'b01, SHL=2'b10, RES=2'b11;
 
-wire [i_n_frac-1:0] sh_o_tmp;
-reg [i_n_frac + o_n_frac:0] o_tmp; // +1 bit 
-wire [i_n_frac-1:0] o_bridge;
+localparam w = i_n_frac + 1;
 
-wire [2*i_n_frac-1:0] sqrer;
+wire [w-1:0] sh_o_tmp;
+reg [w + o_n_frac:0] o_tmp; // +1 bit 
+wire [w-1:0] o_bridge;
+
+wire [2*w-1:0] sqrer;
 
 
 reg [1:0] next_state;
@@ -24,9 +26,9 @@ reg en;
 assign sh_o_tmp = o_tmp >> 1;
 
 // combinational logic
-assign o = (en)? o_tmp[o_n_frac+i_n_frac : i_n_frac+1] : {i_n_frac{1'b0}}; // +1 bit 
+assign o = (en)? o_tmp[o_n_frac+w : w+1] : {w{1'b0}}; // +1 bit 
 
-assign o_bridge = (o_tmp[i_n_frac]==1'b0) ? o_tmp[i_n_frac-1:0] : sh_o_tmp[i_n_frac-1:0]; //o_tmp[i_n_frac] is cmp bit.
+assign o_bridge = (o_tmp[w]==1'b0) ? o_tmp[w-1:0] : sh_o_tmp[w-1:0]; //o_tmp[w] is cmp bit.
 assign sqrer = o_bridge * o_bridge;
 // FSM
 reg [31:0] i;
@@ -66,17 +68,17 @@ always@(posedge clk)begin
 end
 // output o
 always@(posedge clk)begin
-    o_tmp <={i_n_frac+o_n_frac{1'b0}};
+    o_tmp <={w+o_n_frac{1'b0}};
     if(curr_state==IDLE)begin
         i<=0;
         o_tmp <={{o_n_frac{1'b0}} ,1'b0,x};
     end
     else if(curr_state==SQR)begin
-        o_tmp <={o_tmp[o_n_frac+i_n_frac : i_n_frac+1], sqrer[2*i_n_frac-1:i_n_frac-1]}; // +1bit
+        o_tmp <={o_tmp[o_n_frac+w : w+1], sqrer[2*w-1:w-1]}; // +1bit
     end
     else if(curr_state==SHL)begin
         i<=i+1;
-        o_tmp <= {o_tmp[o_n_frac+i_n_frac-1 : i_n_frac], o_tmp[i_n_frac:0] };
+        o_tmp <= {o_tmp[o_n_frac+w-1 : w], o_tmp[w:0] };
     end
     else if(curr_state==RES)begin
         o_tmp <= o_tmp;
